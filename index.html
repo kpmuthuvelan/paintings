@@ -213,4 +213,69 @@ async function loadImages() {
 
             card.className = 'card';
 
-        
+            card.innerHTML = `
+                <img
+                    src="${rawUrl}"
+                    alt="${file.path}"
+                    loading="lazy">
+                <p>${file.path}</p>
+            `;
+
+            card.querySelector('img')
+                .addEventListener('click', () => {
+                    showImage(index);
+                });
+
+            gallery.appendChild(card);
+        });
+
+    }
+    catch (error) {
+
+        gallery.innerHTML =
+            `<p>Error loading images: ${error.message}</p>`;
+
+        console.error(error);
+    }
+}
+
+document
+    .getElementById('nextBtn')
+    .addEventListener('click', nextImage);
+
+document
+    .getElementById('prevBtn')
+    .addEventListener('click', prevImage);
+
+document
+    .getElementById('closeBtn')
+    .addEventListener('click', () => {
+
+        document.getElementById('lightbox')
+            .style.display = 'none';
+    });
+
+document.addEventListener('keydown', e => {
+
+    const lightbox =
+        document.getElementById('lightbox');
+
+    if (lightbox.style.display !== 'flex')
+        return;
+
+    if (e.key === 'ArrowRight')
+        nextImage();
+
+    if (e.key === 'ArrowLeft')
+        prevImage();
+
+    if (e.key === 'Escape')
+        lightbox.style.display = 'none';
+});
+
+loadImages();
+
+</script>
+
+</body>
+</html>
