@@ -10,6 +10,48 @@
     .card { background: white; padding: 0.5rem; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
     img { width: 100%; height: 200px; object-fit: cover; border-radius: 4px; display: block; }
     p { margin: 0.5rem 0 0; font-size: 0.9rem; color: #333; word-break: break-all; }
+
+    .lightbox {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.9);
+  z-index: 1000;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  padding: 1rem;
+}
+
+.lightbox img {
+  max-width: 90%;
+  max-height: 75vh;
+  object-fit: contain;
+  height: auto;
+}
+
+.lightbox-controls {
+  margin-top: 1rem;
+  display: flex;
+  gap: 1rem;
+}
+
+.lightbox button {
+  padding: 0.6rem 1rem;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.filename {
+  color: white;
+  margin-top: 1rem;
+  font-size: 1rem;
+  text-align: center;
+  word-break: break-all;
+}
+
+    
   </style>
 </head>
 <body>
@@ -17,11 +59,44 @@
   <div class="gallery" id="gallery">Loading images...</div>
 
   <script>
+
     const username = 'kpmuthuvelan';
     const repo = 'paintings';
     const branch = 'main'; // Change to 'master' if your default branch is master
     const folderPath = ''; // Leave empty for root folder, or e.g. 'images' (no leading/trailing slashes)
 
+    let imageList = [];
+    let currentIndex = 0;
+
+    function showImage(index) {
+  currentIndex = index;
+
+  const file = imageList[index];
+
+  const encodedPath = file.path
+    .split('/')
+    .map(encodeURIComponent)
+    .join('/');
+
+  const rawUrl =
+    `https://raw.githubusercontent.com/${username}/${repo}/${branch}/${encodedPath}`;
+
+  document.getElementById('lightboxImage').src = rawUrl;
+  document.getElementById('lightboxFilename').textContent = file.path;
+  document.getElementById('lightbox').style.display = 'flex';
+}
+
+function nextImage() {
+  currentIndex = (currentIndex + 1) % imageList.length;
+  showImage(currentIndex);
+}
+
+function prevImage() {
+  currentIndex =
+    (currentIndex - 1 + imageList.length) % imageList.length;
+  showImage(currentIndex);
+}
+    
     async function loadImages() {
       const gallery = document.getElementById('gallery');
       try {
@@ -33,19 +108,19 @@
         const data = await response.json();
         gallery.innerHTML = '';
 
-        const images = data.tree.filter(item => {
+        imageList = data.tree.filter(item => {
           const isBlob = item.type === 'blob';
           const isJpeg = /\.(jpe?g)$/i.test(item.path);
           const inFolder = folderPath ? item.path.startsWith(folderPath + '/') : true;
           return isBlob && isJpeg && inFolder;
         });
 
-        if (images.length === 0) {
+        if (imageList.length === 0) {
           gallery.innerHTML = '<p>No JPEG files found.</p>';
           return;
         }
 
-        images.forEach(file => {
+        imageList.forEach((file, index) => {
           // Encode each path segment to handle spaces or special characters in folder/file names
           const encodedPath = file.path.split('/').map(encodeURIComponent).join('/');
           const rawUrl = `https://raw.githubusercontent.com/${username}/${repo}/${branch}/${encodedPath}`;
@@ -54,18 +129,62 @@
           const card = document.createElement('div');
           card.className = 'card';
           card.innerHTML = `
-            <a href="${rawUrl}" target="_blank">
-              <img src="${rawUrl}" alt="${fileName}" loading="lazy">
-            </a>
-            <p>${file.path}</p>
-          `;
+                <img
+                  src="${rawUrl}"
+                   alt="${fileName}"
+                  loading="lazy"
+                 style="cursor:pointer">
+                   <p>${file.path}</p>
+                 `;
           gallery.appendChild(card);
+        });
+        card.querySelector('img').addEventListener('click', () => {
+        showImage(index);
         });
       } catch (error) {
         gallery.innerHTML = `<p>Error loading images: ${error.message}</p>`;
       }
     }
+    document
+  .getElementById('nextBtn')
+  .addEventListener('click', nextImage);
+
+document
+  .getElementById('prevBtn')
+  .addEventListener('click', prevImage);
+
+document
+  .getElementById('closeBtn')
+  .addEventListener('click', () => {
+    document.getElementById('lightbox').style.display = 'none';
+  });
+
+document.addEventListener('keydown', (e) => {
+  const lightbox = document.getElementById('lightbox');
+
+  if (lightbox.style.display !== 'flex')
+    return;
+
+  if (e.key === 'ArrowRight')
+    nextImage();
+
+  if (e.key === 'ArrowLeft')
+    prevImage();
+
+  if (e.key === 'Escape')
+    lightbox.style.display = 'none';
+});
     loadImages();
+    <div class="lightbox" id="lightbox">
+  <img id="lightboxImage" src="" alt="">
+  <div class="filename" id="lightboxFilename"></div>
+
+  <div class="lightbox-controls">
+    <button id="prevBtn">◀ Previous</button>
+    <button id="nextBtn">Next ▶</button>
+    <button id="closeBtn">Close ✕</button>
+  </div>
+</div>
   </script>
 </body>
 </html>
