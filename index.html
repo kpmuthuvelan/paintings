@@ -196,7 +196,7 @@ function showImage(index) {
     buildRawUrl(file.path);
 
   document.getElementById('lightboxFilename').innerHTML =
-    `<strong>Painting #${String(index + 1).padStart(3, '0')}</strong><br><br>${file.path}`;
+     `<strong>Painting #${String(index + 1).padStart(3, '0')}</strong><br><br>${file.path}`;
 
   document.getElementById('lightbox').style.display = 'flex';
 }
@@ -225,8 +225,7 @@ async function loadImages() {
 
     try {
 
-        const url =
-            `https://api.github.com/repos/${username}/${repo}/git/trees/${branch}?recursive=1`;
+        const url = `https://api.github.com/repos/${username}/${repo}/git/trees/${branch}?recursive=1`;
 
         const response =
             await fetch(url);
@@ -291,8 +290,7 @@ imageList.forEach((file, index) => {
     }
     catch (error) {
 
-        gallery.innerHTML =
-            `<p>Error loading images: ${error.message}</p>`;
+        gallery.innerHTML = `<p>Error loading images: ${error.message}</p>`;
 
         console.error(error);
     }
