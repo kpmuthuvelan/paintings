@@ -166,6 +166,21 @@ p {
     Loading images...
 </div>
 
+    <div class="lightbox" id="lightbox">
+  <div class="lightbox-content">
+    <img id="lightboxImage" src="" alt="">
+
+    <div class="side-panel">
+      <div class="filename" id="lightboxFilename"></div>
+
+      <div class="lightbox-controls">
+        <button id="prevBtn">◀ Previous</button>
+        <button id="nextBtn">Next ▶</button>
+        <button id="closeBtn">Close ✕</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <script>
 
@@ -263,29 +278,29 @@ async function loadImages() {
             return;
         }
 
-imageList.forEach((file, index) => {
-  const rawUrl = buildRawUrl(file.path);
+        imageList.forEach((file, index) => {
+           const rawUrl = buildRawUrl(file.path);
 
-  const card = document.createElement('div');
-  card.className = 'card';
+           const card = document.createElement('div');
+           card.className = 'card';
 
-  card.innerHTML = `
-    <img
-      src="${rawUrl}"
-      alt="${file.path}"
-      loading="lazy">
+           card.innerHTML = `
+                  <img
+                    src="${rawUrl}"
+                    alt="${file.path}"
+                    loading="lazy">
 
-    <p><strong>Painting #${index + 1}</strong></p>
-    <p>${file.path}</p>
-  `;
+                   <p><strong>Painting #${index + 1}</strong></p>
+                   <p>${file.path}</p>
+            `;
 
-  card.querySelector('img')
-    .addEventListener('click', () => {
-      showImage(index);
-    });
+        card.querySelector('img')
+             .addEventListener('click', () => {
+                   showImage(index);
+              });
 
-  gallery.appendChild(card);
-});
+        gallery.appendChild(card);
+        });
 
     }
     catch (error) {
