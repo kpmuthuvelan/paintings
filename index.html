@@ -86,7 +86,7 @@ p {
 
 <body>
 
-<h1>Repository Images</h1>
+<h1>Paintings</h1>
 
 <div class="gallery" id="gallery">
     Loading images...
@@ -203,31 +203,29 @@ async function loadImages() {
             return;
         }
 
-        imageList.forEach((file, index) => {
+imageList.forEach((file, index) => {
+  const rawUrl = buildRawUrl(file.path);
 
-            const rawUrl =
-                buildRawUrl(file.path);
+  const card = document.createElement('div');
+  card.className = 'card';
 
-            const card =
-                document.createElement('div');
+  card.innerHTML = `
+    <img
+      src="${rawUrl}"
+      alt="${file.path}"
+      loading="lazy">
 
-            card.className = 'card';
+    <p><strong>Painting #${index + 1}</strong></p>
+    <p>${file.path}</p>
+  `;
 
-            card.innerHTML = `
-                <img
-                    src="${rawUrl}"
-                    alt="${file.path}"
-                    loading="lazy">
-                <p>${file.path}</p>
-            `;
+  card.querySelector('img')
+    .addEventListener('click', () => {
+      showImage(index);
+    });
 
-            card.querySelector('img')
-                .addEventListener('click', () => {
-                    showImage(index);
-                });
-
-            gallery.appendChild(card);
-        });
+  gallery.appendChild(card);
+});
 
     }
     catch (error) {
